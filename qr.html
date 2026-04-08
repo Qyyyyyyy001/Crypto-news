@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>扫码预览</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #111;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, sans-serif;
+    }
+    .card {
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 24px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 320px;
+    }
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,.35);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+    .qr-wrap {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 0;
+    }
+    .qr-wrap img { width: 200px; height: 200px; display: block; }
+    .url {
+      font-size: 12px;
+      color: #c9f24d;
+      word-break: break-all;
+      text-align: center;
+      font-family: "SF Mono", "Menlo", monospace;
+      line-height: 1.5;
+    }
+    .hint {
+      font-size: 12px;
+      color: rgba(255,255,255,.3);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .open-btn {
+      display: inline-block;
+      background: #c9f24d;
+      color: #000;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 28px;
+      border-radius: 100px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <p class="label">手机扫码预览</p>
+  <div class="qr-wrap">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABlUlEQVR4nO1YwW5DMQjDUf//lz1hSNLu0lMRG420F5IiDSFsQ0B7s9Y7B/t6/F+PhxnCIsxr5Z5in5cPE2SUDRB0C/e2TaSrzgNQNUBZAHcu4rZVpJUeCJQQGysf+S9/AC9nwcvjUMjcfDBswkCxSBwr41iN8oFzomdEpHpvu0S6Sjxw+zEEm56ElMaxGvUflNAebcEpDl10iXSVeBidMfbX4uqaRo7DCxIm5o2YBOZkY159LLEoqHadmQ4BZsOmU6QleDH/S4xQ2wGL42ievmA36Nzwyd8GznPLP56EGFaozT/YJNsq0pr+FJr1kfszwc58/6DYk3EjblVlSG5G6gsDMxY18UwpvSIt6tfh1n4E2s9kOfuPnG9xJ1qcp8KR/ceSmohA6NaL2g7UF/yab+2McnvyH6gvWt6W4vkdJE9z39cRTHIKZCJ/PPyzNZZ5GYKb7yFdIl3VHlQWxK6ZIJFLw0g/XR+5GAUiIpHtuRk5z3H36kZX3RDgxE+rSEvqA2EiRDaH/hxxB/cfzSNdX4+XVePxAx/RrROggZ9IAAAAAElFTkSuQmCC" alt="QR Code" />
+  </div>
+  <p class="url">http://192.168.101.72:3000/news-card.html</p>
+  <p class="hint">确保手机与电脑在同一 Wi-Fi 下<br>用相机扫描二维码即可打开</p>
+  <a class="open-btn" href="http://192.168.101.72:3000/news-card.html" target="_blank">在电脑浏览器中打开</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,238 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D8D7DFAAB17940B9B67B1D36 /* NewsCardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FC0061A43947C09E93C9A8 /* NewsCardApp.swift */; };
+		1FF7D6D9F4A1450E8CBBD344 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BB2C7234204BB38340109F /* ContentView.swift */; };
+		9A289E0ED473437FBCF2DA9B /* news-card.html in Resources */ = {isa = PBXBuildFile; fileRef = 8A51350DAA57491D84D8E5D2 /* news-card.html */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F136B00EE23A45AE8BC8016D /* NewsCard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NewsCard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		90FC0061A43947C09E93C9A8 /* NewsCardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsCardApp.swift; sourceTree = "<group>"; };
+		10BB2C7234204BB38340109F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		8A51350DAA57491D84D8E5D2 /* news-card.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "news-card.html"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4B082F59E7314D9A95D058E5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		31B270A6113A494EB77C5541 = {
+			isa = PBXGroup;
+			children = (
+				CBECCE053CF4490CB7A5AF84 /* NewsCard */,
+				8E75EEA2733849FB8C3836F8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CBECCE053CF4490CB7A5AF84 /* NewsCard */ = {
+			isa = PBXGroup;
+			children = (
+				90FC0061A43947C09E93C9A8 /* NewsCardApp.swift */,
+				10BB2C7234204BB38340109F /* ContentView.swift */,
+				8A51350DAA57491D84D8E5D2 /* news-card.html */,
+			);
+			path = NewsCard;
+			sourceTree = "<group>";
+		};
+		8E75EEA2733849FB8C3836F8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F136B00EE23A45AE8BC8016D /* NewsCard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		935C2E52CF44497185209568 /* NewsCard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CB1BC9C260F8426F90A9C36C /* Build configuration list for PBXNativeTarget "NewsCard" */;
+			buildPhases = (
+				FE335B86FB5748129C297E79 /* Sources */,
+				4B082F59E7314D9A95D058E5 /* Frameworks */,
+				6DFB2600EADB4F92B73D1783 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NewsCard;
+			productName = NewsCard;
+			productReference = F136B00EE23A45AE8BC8016D /* NewsCard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		43AB506360954893982A2976 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1530;
+				LastUpgradeCheck = 1530;
+				TargetAttributes = {
+					935C2E52CF44497185209568 = {
+						CreatedOnToolsVersion = 15.3;
+					};
+				};
+			};
+			buildConfigurationList = C5BE9A98E3394C4587C5484A /* Build configuration list for PBXProject "NewsCard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 31B270A6113A494EB77C5541;
+			productRefGroup = 8E75EEA2733849FB8C3836F8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				935C2E52CF44497185209568 /* NewsCard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6DFB2600EADB4F92B73D1783 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A289E0ED473437FBCF2DA9B /* news-card.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FE335B86FB5748129C297E79 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1FF7D6D9F4A1450E8CBBD344 /* ContentView.swift in Sources */,
+				D8D7DFAAB17940B9B67B1D36 /* NewsCardApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		06A8E671EF764BBCADBA26E0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSET_CATALOG_COMPILER_OPTIMIZATION = space;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		53FBAD866FA94EB0BBB3441C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		30FA16AC13A94835897F54BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_IDENTIFIER = com.news.card;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.news.card";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		94BD89A45D54466799431C4A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_IDENTIFIER = com.news.card;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.news.card";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C5BE9A98E3394C4587C5484A /* Build configuration list for PBXProject "NewsCard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				06A8E671EF764BBCADBA26E0 /* Debug */,
+				53FBAD866FA94EB0BBB3441C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CB1BC9C260F8426F90A9C36C /* Build configuration list for PBXNativeTarget "NewsCard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30FA16AC13A94835897F54BC /* Debug */,
+				94BD89A45D54466799431C4A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 43AB506360954893982A2976 /* Project object */;
+}

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新闻 · Breaking News</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a1a;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+      font-family: -apple-system, "SF Pro Display", "SF Pro Text", sans-serif;
+      user-select: none;
+    }
+
+    .iphone {
+      position: relative;
+      width: 402px; height: 874px;
+      border-radius: 54px; overflow: hidden;
+      background: #111;
+      box-shadow:
+        0 0 0 1px #3a3a3a,
+        0 40px 80px rgba(0,0,0,.7),
+        0 0 0 10px #111,
+        0 0 0 11px #2a2a2a;
+      cursor: grab;
+    }
+    .iphone:active { cursor: grabbing; }
+
+    /* ─────────────────────────────────────────
+       LIST  (slide track)
+    ───────────────────────────────────────── */
+    .slide-track {
+      position: absolute; inset: 0;
+      overflow: hidden; z-index: 0;
+    }
+
+    .slide { position: absolute; inset: 0; will-change: transform; }
+
+    .bg-layer { position: absolute; inset: 0; background: #0d1520; }
+
+    .bg-layer img {
+      position: absolute; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 20%;
+      filter: contrast(1.04) saturate(1.1) brightness(1.02);
+      transition: opacity .5s ease;
+    }
+
+    .bg-tint { position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease; }
+    .bg-layer.use-tint .bg-tint { opacity: 1; }
+    .bg-layer.use-tint img      { opacity: 0; }
+
+    .bg-gradient {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,1) 100%);
+    }
+
+    .article {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .article-title {
+      font-size: 30px; font-weight: 590; line-height: 1.2; color: white; width: 100%;
+    }
+
+    .article-desc {
+      font-size: 16px; font-weight: 590; line-height: 1.5; color: white; width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       CHROME  (always on top of slides)
+    ───────────────────────────────────────── */
+    .status-bar {
+      position: absolute; top: 0; left: 0; right: 0; height: 62px;
+      display: flex; align-items: center; justify-content: center; gap: 154px;
+      padding: 21px 24px 19px;
+      z-index: 50; pointer-events: none;   /* above detail overlay */
+    }
+
+    .status-time {
+      flex: 1 0 0; display: flex; align-items: center;
+      justify-content: center; height: 22px; padding-top: 1.5px;
+    }
+
+    .status-time span {
+      font-size: 17px; font-weight: 590; line-height: 22px;
+      color: white; letter-spacing: -0.1px;
+    }
+
+    .status-icons {
+      flex: 1 0 0; display: flex; align-items: center;
+      justify-content: center; gap: 7px; height: 22px;
+      padding-right: 1px; padding-top: 1px;
+    }
+
+    .status-icons img { display: block; }
+    .status-icons img.cellular { width: 19.2px;   height: 12.226px; }
+    .status-icons img.wifi     { width: 17.142px;  height: 12.328px; }
+    .status-icons img.battery  { width: 27.328px;  height: 13px;     }
+
+    .dynamic-island {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      width: 125px; height: 35px; background: #000; border-radius: 17.5px;
+      z-index: 55; pointer-events: none;   /* topmost */
+    }
+
+    /* list-only chrome (hidden when detail is open via pointer-events) */
+    .dots {
+      position: absolute; top: 65px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; align-items: center;
+      z-index: 10; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .dot { height: 7px; border-radius: 50px; flex-shrink: 0; transition: width .3s ease, background .3s ease; }
+    .dot.active   { width: 24px; background: #c9f24d; }
+    .dot.inactive { width: 7px;  background: rgba(255,255,255,.3); }
+
+    /* ── Article group: badge + title + desc, anchored from bottom ── */
+    .article-group {
+      position: absolute; left: 0; right: 0;
+      bottom: 80px;           /* sits just above holdings (70px from bottom) */
+      padding: 0 24px;
+      display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: #ff383c; border-radius: 1000px; padding: 4px 10px;
+      transition: opacity .25s ease;
+    }
+
+    .badge span {
+      font-size: 15px; font-weight: 400; line-height: 20px;
+      letter-spacing: -0.23px; color: white; white-space: nowrap;
+    }
+
+    .scroll-hint-up {
+      position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px;
+      z-index: 10; pointer-events: none; transition: opacity .35s ease;
+    }
+    .scroll-hint-up.hidden { opacity: 0; }
+    .scroll-hint-up span { font-size: 11px; font-weight: 590; color: rgba(255,255,255,.4); white-space: nowrap; letter-spacing: .2px; }
+    .scroll-hint-up .up-arrow { width: 14px; height: 14px; flex-shrink: 0; opacity: .4; }
+    .scroll-hint-up .up-arrow svg { width: 100%; height: 100%; display: block; }
+
+    .holdings {
+      position: absolute; top: 804px; left: 24px; width: 195px;
+      display: flex; flex-direction: column; gap: 4px;
+      z-index: 10; pointer-events: none; transition: opacity .25s ease;
+    }
+    .holdings-label { font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: -0.43px; color: rgba(255,255,255,.5); }
+    .holdings-value { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .holdings-price  { font-size: 14px; font-weight: 590; letter-spacing: -0.43px; color: rgba(255,255,255,.7); }
+    .holdings-change { font-size: 14px; font-weight: 590; letter-spacing: -0.43px; color: #ff383c; opacity: .7; }
+
+    .scroll-hint {
+      position: absolute; top: 825px; left: 0; width: 402px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      z-index: 10; pointer-events: none; transition: opacity .35s ease;
+    }
+    .scroll-hint.hidden { opacity: 0; }
+    .scroll-hint span { font-size: 12px; font-weight: 590; line-height: 1.5; color: rgba(255,255,255,.7); white-space: nowrap; }
+    .scroll-hint .arrow { width: 18px; height: 18px; flex-shrink: 0; }
+    .scroll-hint .arrow img { width: 100%; height: 100%; display: block; }
+
+    /* fade list chrome behind detail */
+    .list-chrome-fade { opacity: 0 !important; }
+
+    /* ─────────────────────────────────────────
+       DETAIL OVERLAY
+    ───────────────────────────────────────── */
+    .detail-overlay {
+      position: absolute; inset: 0;
+      z-index: 40;
+      visibility: hidden;
+      pointer-events: none;
+      overflow: hidden;           /* clip — sheet can never visually escape the frame */
+    }
+
+    .detail-overlay.open,
+    .detail-overlay.closing {
+      visibility: visible;
+      pointer-events: all;
+    }
+
+    /* hero background (matches current card image — no animation, instant) */
+    .detail-hero-bg {
+      position: absolute; inset: 0; background: #0d1520;
+    }
+
+    .detail-hero-bg img {
+      position: absolute; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 20%;
+      filter: contrast(1.04) saturate(1.1) brightness(1.02);
+    }
+
+    .detail-hero-bg .detail-tint {
+      position: absolute; inset: 0; opacity: 0;
+    }
+    .detail-hero-bg.use-tint .detail-tint { opacity: 1; }
+    .detail-hero-bg.use-tint img          { opacity: 0; }
+
+    .detail-hero-gradient {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 23%, rgba(0,0,0,1) 48%);
+    }
+
+    /* ── Breaking News badge (detail) ── */
+    .detail-badge {
+      position: absolute; top: 224px; left: 24px;
+      background: #ff383c; border-radius: 1000px; padding: 4px 10px;
+      /* entrance */
+      opacity: 0; transform: translateY(14px);
+      transition:
+        opacity 320ms ease 60ms,
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+    }
+    .detail-badge span { font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: -0.23px; color: white; white-space: nowrap; }
+
+    .detail-overlay.open .detail-badge {
+      opacity: 1; transform: translateY(0);
+    }
+    .detail-overlay.closing .detail-badge {
+      opacity: 0; transform: translateY(0);
+      transition: opacity 160ms ease 0ms;
+    }
+
+    /* ── Hero text block ── */
+    .detail-hero-text {
+      position: absolute; top: 264px; left: 0; right: 0;
+      padding: 10px 24px 22px;
+      display: flex; flex-direction: column; gap: 12px;
+      /* entrance */
+      opacity: 0; transform: translateY(14px);
+      transition:
+        opacity 320ms ease 90ms,
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms;
+    }
+
+    .detail-hero-title {
+      font-size: 30px; font-weight: 590; line-height: 1.2; color: white;
+    }
+
+    .detail-hero-meta {
+      font-size: 14px; font-weight: 590; color: rgba(255,255,255,.66);
+    }
+
+    .detail-overlay.open .detail-hero-text {
+      opacity: 1; transform: translateY(0);
+    }
+    .detail-overlay.closing .detail-hero-text {
+      opacity: 0; transform: translateY(0);
+      transition: opacity 160ms ease 0ms;
+    }
+
+    /* ── White sheet ── */
+    .detail-sheet {
+      position: absolute; top: 433px; left: 0; right: 0; bottom: 0;
+      background: white; border-radius: 34px 34px 0 0;
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;   /* iOS 弹性滚动不传播到父层 */
+      /* entrance */
+      transform: translateY(100%);
+      transition: transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .detail-overlay.open .detail-sheet {
+      transform: translateY(0);
+    }
+    .detail-overlay.closing .detail-sheet {
+      transform: translateY(100%);
+      transition: transform 380ms cubic-bezier(0.4, 0, 0.7, 1);
+    }
+
+    /* sheet drag handle */
+    .detail-sheet-handle {
+      width: 36px; height: 5px; background: #e0e0e0;
+      border-radius: 3px; margin: 8px auto 15px;
+      flex-shrink: 0;
+    }
+
+    /* source row */
+    .detail-source {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 24px; margin-bottom: 20px;
+    }
+
+    .detail-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+
+    .detail-source-name {
+      font-size: 24px; font-weight: 590; color: black; white-space: nowrap;
+    }
+
+    /* body text */
+    .detail-body {
+      padding: 0 24px 48px;
+      display: flex; flex-direction: column; gap: 36px;
+    }
+
+    .detail-body p {
+      font-size: 16px; font-weight: 400;
+      line-height: 1.6; color: #111;
+      font-family: -apple-system, "SF Pro Text", sans-serif;
+    }
+
+    /* ── Close button ── */
+    .detail-close-btn {
+      position: absolute; top: 62px; right: 24px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,.65);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,.14);
+      z-index: 45;
+      /* entrance */
+      opacity: 0; transform: scale(0.72);
+      transition:
+        opacity 240ms ease 130ms,
+        transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 130ms;
+    }
+
+    .detail-close-btn svg { width: 16px; height: 16px; }
+
+    .detail-overlay.open .detail-close-btn {
+      opacity: 1; transform: scale(1);
+    }
+    .detail-overlay.closing .detail-close-btn {
+      opacity: 0; transform: scale(0.8);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .detail-close-btn:active { transform: scale(0.92); background: rgba(255,255,255,.85); }
+
+    /* ─────────────────────────────────────────
+       LOADING
+    ───────────────────────────────────────── */
+    .loading-overlay {
+      position: absolute; inset: 0; background: #111;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      z-index: 60; transition: opacity .5s ease;
+    }
+
+    .loading-overlay.fade-out { opacity: 0; pointer-events: none; }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 2px solid rgba(255,255,255,.15);
+      border-top-color: #c9f24d; border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.35); letter-spacing: .2px; }
+
+    .dragging .slide { transition: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="iphone" id="iphone">
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <p class="loading-text">Loading latest news…</p>
+    </div>
+
+    <!-- ── Slide track ── -->
+    <div class="slide-track" id="slideTrack">
+      <div class="slide" id="slideA">
+        <div class="bg-layer" id="bgA">
+          <img alt="" /><div class="bg-tint"></div><div class="bg-gradient"></div>
+        </div>
+        <div class="article-group">
+          <div class="badge"><span>Breaking News</span></div>
+          <div class="article">
+            <p class="article-title"></p>
+            <p class="article-desc"></p>
+          </div>
+        </div>
+      </div>
+      <div class="slide" id="slideB">
+        <div class="bg-layer" id="bgB">
+          <img alt="" /><div class="bg-tint"></div><div class="bg-gradient"></div>
+        </div>
+        <div class="article-group">
+          <div class="badge"><span>Breaking News</span></div>
+          <div class="article">
+            <p class="article-title"></p>
+            <p class="article-desc"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Detail overlay ── -->
+    <div class="detail-overlay" id="detailOverlay">
+
+      <!-- hero bg (same image as current card) -->
+      <div class="detail-hero-bg" id="detailHeroBg">
+        <img id="detailBgImg" alt="" />
+        <div class="detail-tint" id="detailTint"></div>
+        <div class="detail-hero-gradient"></div>
+      </div>
+
+      <!-- badge -->
+      <div class="detail-badge" id="detailBadgeEl"><span>Breaking News</span></div>
+
+      <!-- title + meta -->
+      <div class="detail-hero-text" id="detailHeroText">
+        <h2 class="detail-hero-title" id="detailHeroTitle"></h2>
+        <p  class="detail-hero-meta"  id="detailHeroMeta"></p>
+      </div>
+
+      <!-- white sheet -->
+      <div class="detail-sheet" id="detailSheet">
+        <div class="detail-sheet-handle"></div>
+        <div class="detail-source">
+          <div class="detail-avatar" id="detailAvatar"></div>
+          <span class="detail-source-name" id="detailSourceName"></span>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+      </div>
+
+      <!-- close button -->
+      <button class="detail-close-btn" id="detailCloseBtn" aria-label="Close">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 3L13 13M13 3L3 13" stroke="#555" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- ── Static chrome ── -->
+    <div class="status-bar">
+      <div class="status-time"><span>9:41</span></div>
+      <div class="status-icons">
+        <img class="cellular" src="https://www.figma.com/api/mcp/asset/cd1df5aa-b685-48b3-8c0d-e90e83bb59f1" alt="" />
+        <img class="wifi"     src="https://www.figma.com/api/mcp/asset/7e70b21a-8427-4186-bf1e-26bb5afaedf7" alt="" />
+        <img class="battery"  src="https://www.figma.com/api/mcp/asset/315637ce-c515-4df2-b2d9-80e60e777254" alt="" />
+      </div>
+    </div>
+
+    <div class="dynamic-island"></div>
+    <div class="dots" id="dots"></div>
+
+
+    <div class="holdings" id="listHoldings">
+      <p class="holdings-label">持仓</p>
+      <div class="holdings-value">
+        <span class="holdings-price">102,221 Billion</span>
+        <span class="holdings-change">-0.56%</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint" id="scrollHint">
+      <span>Scroll to continue</span>
+      <div class="arrow">
+        <img src="https://www.figma.com/api/mcp/asset/9c1372e4-e9fb-46df-becd-c2b20e55c8d2" alt="" />
+      </div>
+    </div>
+
+  </div><!-- .iphone -->
+
+  <script>
+  /* ═══════════════════════════════════════════
+     UTILITIES
+  ═══════════════════════════════════════════ */
+  const API_URL  = 'https://data-api.coindesk.com/news/v1/article/list?lang=EN&limit=3';
+  const PROXY    = 'https://api.allorigins.win/raw?url=';
+  const MICROLINK = 'https://api.microlink.io/?url=';
+
+  const TINTS = [
+    'linear-gradient(155deg,#071a30 0%,#0f2d50 55%,#030d18 100%)',
+    'linear-gradient(155deg,#180a28 0%,#2e1550 55%,#080310 100%)',
+    'linear-gradient(155deg,#071f10 0%,#0d3520 55%,#020c06 100%)',
+  ];
+
+  const AVATAR_COLORS = ['#ff383c','#4a90d9','#27ae60','#e67e22','#8e44ad'];
+
+  function timeAgo(ts) {
+    const s = Math.floor(Date.now() / 1000 - ts);
+    if (s <    60) return 'Just now';
+    if (s <  3600) return Math.floor(s / 60)   + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600)  + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+  }
+
+  function minsRead(text) {
+    const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.round(words / 200)) + ' min read';
+  }
+
+  function truncate(str, max = 160) {
+    if (!str || str.length <= max) return str || '';
+    const cut = str.lastIndexOf(' ', max);
+    return str.slice(0, cut > 0 ? cut : max) + '…';
+  }
+
+  function isDefaultImg(url) {
+    return !url;
+  }
+
+  function avatarColor(name) {
+    let h = 0;
+    for (const c of (name || '')) h = h * 31 + c.charCodeAt(0);
+    return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+  }
+
+  /* ═══════════════════════════════════════════
+     NEWS FETCHING
+  ═══════════════════════════════════════════ */
+  function parseArticles(json) {
+    const items = json.Data || json.articles || json.data || [];
+    return items.slice(0, 3).map((a, i) => {
+      const body = a.BODY || a.body || a.description || '';
+      return {
+        img:      a.IMAGE_URL  || a.imageurl || a.image || '',
+        title:    a.TITLE      || a.title    || 'Untitled',
+        desc:     truncate(body),
+        bodyFull: body,
+        source:   (a.SOURCE_DATA && a.SOURCE_DATA.NAME) || a.source || 'Crypto News',
+        ts:       a.PUBLISHED_ON || a.published_on || Math.floor(Date.now() / 1000),
+        url:      a.URL || a.url || a.GUID || '',
+        tint:     TINTS[i % TINTS.length],
+      };
+    });
+  }
+
+  async function fetchNews() {
+    try {
+      const r = await fetch(API_URL);
+      if (!r.ok) throw 0;
+      return parseArticles(await r.json());
+    } catch (_) {}
+
+    try {
+      const r = await fetch(PROXY + encodeURIComponent(API_URL));
+      if (!r.ok) throw 0;
+      return parseArticles(await r.json());
+    } catch (_) {}
+
+    return null;
+  }
+
+  async function upgradeImage(idx) {
+    const article = NEWS[idx];
+    if (!article.url) return;
+    try {
+      const r = await fetch(MICROLINK + encodeURIComponent(article.url), {
+        signal: AbortSignal.timeout(8000),
+      });
+      const data = await r.json();
+      if (data.status === 'success') {
+        const imgUrl = data.data?.image?.url || data.data?.screenshot?.url;
+        if (imgUrl) {
+          NEWS[idx] = { ...article, img: imgUrl };
+          if (currentIdx === idx) applyBg(curSlide.querySelector('.bg-layer'), NEWS[idx]);
+          if (detailOpen && currentIdx === idx) {
+            const detailBgImg = document.getElementById('detailBgImg');
+            const detailHeroBg = document.getElementById('detailHeroBg');
+            if (detailBgImg && !isDefaultImg(imgUrl)) {
+              detailHeroBg.classList.remove('use-tint');
+              detailBgImg.src = imgUrl;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  /* ═══════════════════════════════════════════
+     STATIC FALLBACK
+  ═══════════════════════════════════════════ */
+  const FULL_BODY = "Bitcoin is closer to its 'buy zone' than it's been in three years. The gap between bitcoin's spot price and realized price is compressing toward levels that historically marked cycle bottoms and preceded significant upside moves. On-chain analysts say the MVRV Z-Score and realized price ratio are converging in a way that mirrors conditions in late 2018 and early 2020, both of which were followed by multi-year bull runs. While the macroeconomic backdrop remains uncertain, with elevated interest rates and geopolitical tensions weighing on risk appetite, some traders are treating the current pullback as a historically rare entry opportunity rather than a reason to reduce exposure.";
+
+  const FALLBACK = [
+    {
+      img: 'https://www.figma.com/api/mcp/asset/8834ed3f-7d0e-406c-b3d6-459ab8a57d99',
+      title: "Bitcoin is closer to its 'buy zone' than it's been in three years",
+      desc: "The gap between bitcoin's spot price and realized price is compressing toward levels that historically marked cycle bottoms…",
+      bodyFull: FULL_BODY,
+      source: 'CoinDesk', ts: Math.floor(Date.now()/1000) - 7200, url: '', tint: TINTS[0],
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=85&fit=crop',
+      title: 'Fed signals two rate cuts remain on the table for 2025',
+      desc: 'Minutes from the March meeting show policymakers are increasingly confident inflation is tracking toward their 2% target…',
+      bodyFull: "Federal Reserve officials signaled Wednesday that they still expect to cut interest rates twice this year despite stubborn inflation readings in early 2025. Minutes from the March meeting show most policymakers believe the data bumps are temporary and that disinflation will resume. Markets had been pricing in fewer cuts after January and February CPI prints came in above expectations, but the dovish tone of the minutes sent Treasury yields lower and equities higher. Officials noted that the labor market remains resilient and that a restrictive policy stance is still warranted, but that the threshold for maintaining the current rate level indefinitely has not been met.",
+      source: 'Decrypt', ts: Math.floor(Date.now()/1000) - 14400, url: '', tint: TINTS[1],
+    },
+    {
+      img: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1200&q=85&fit=crop',
+      title: "OpenAI's new model scores top marks on every major benchmark",
+      desc: 'The latest release surpasses GPT-4 on coding, math, and reasoning tasks, reigniting debates about the pace of AI progress…',
+      bodyFull: "OpenAI released a new flagship model that outperforms its predecessor on every major public benchmark, including MMLU, HumanEval, and MATH. The model achieves 92.3% on the MMLU reasoning benchmark, compared to GPT-4's 86.4%, and solves 95.1% of HumanEval coding problems. Researchers say the gains come from a combination of architectural improvements and a substantially larger high-quality training dataset curated through improved filtering techniques. The announcement has rekindled debate among AI researchers about the pace of progress toward general AI capabilities, with some experts arguing the improvements signal we are closer to AGI than most anticipated, while skeptics caution that benchmark performance does not necessarily translate to generalized reasoning.",
+      source: 'The Block', ts: Math.floor(Date.now()/1000) - 21600, url: '', tint: TINTS[2],
+    },
+  ];
+
+  /* ═══════════════════════════════════════════
+     CAROUSEL ENGINE
+  ═══════════════════════════════════════════ */
+  let NEWS        = [];
+  let currentIdx  = 0;
+  let curSlide, altSlide;
+  let isAnimating = false;
+
+  const SLIDE_TRANSITION = 'transform 0.52s cubic-bezier(0.4,0,0.2,1)';
+
+  // DOM — list
+  const track        = document.getElementById('slideTrack');
+  const dotsEl       = document.getElementById('dots');
+  const scrollHint   = document.getElementById('scrollHint');
+  const loadingEl    = document.getElementById('loadingOverlay');
+  const slideA       = document.getElementById('slideA');
+  const slideB       = document.getElementById('slideB');
+
+  // DOM — list chrome to fade
+  const listChrome = ['listHoldings','dots','scrollHint']
+    .map(id => document.getElementById(id));
+
+  // DOM — detail
+  const detailOverlay    = document.getElementById('detailOverlay');
+  const detailHeroBg     = document.getElementById('detailHeroBg');
+  const detailBgImg      = document.getElementById('detailBgImg');
+  const detailTint       = document.getElementById('detailTint');
+  const detailHeroTitle  = document.getElementById('detailHeroTitle');
+  const detailHeroMeta   = document.getElementById('detailHeroMeta');
+  const detailSourceName = document.getElementById('detailSourceName');
+  const detailAvatar     = document.getElementById('detailAvatar');
+  const detailBody       = document.getElementById('detailBody');
+  const detailSheet      = document.getElementById('detailSheet');
+  const detailCloseBtn   = document.getElementById('detailCloseBtn');
+  const detailHeroText   = document.getElementById('detailHeroText');
+  const detailBadgeEl    = document.getElementById('detailBadgeEl');
+
+  /* ── Image enhancement via wsrv.nl (upscale + sharpen + WebP) ── */
+  function hdUrl(url) {
+    if (!url) return url;
+    return 'https://wsrv.nl/?url=' + encodeURIComponent(url)
+      + '&w=900&sharp=2&q=95&output=webp';
+  }
+
+  /* ── Background helpers ── */
+  function applyBg(bgEl, news) {
+    const img  = bgEl.querySelector('img');
+    const tint = bgEl.querySelector('.bg-tint');
+    tint.style.background = news.tint;
+    if (isDefaultImg(news.img)) {
+      bgEl.classList.add('use-tint');
+    } else {
+      const src = hdUrl(news.img);
+      const probe = new Image();
+      probe.onload  = () => { img.src = probe.src; bgEl.classList.remove('use-tint'); };
+      probe.onerror = () => {
+        // wsrv failed — try original URL directly
+        const fallback = new Image();
+        fallback.onload  = () => { img.src = fallback.src; bgEl.classList.remove('use-tint'); };
+        fallback.onerror = () => bgEl.classList.add('use-tint');
+        fallback.src = news.img;
+      };
+      probe.src = src;
+      bgEl.classList.add('use-tint');
+    }
+  }
+
+  function fillSlide(slide, news) {
+    applyBg(slide.querySelector('.bg-layer'), news);
+    slide.querySelector('.article-title').textContent = news.title;
+    slide.querySelector('.article-desc').textContent  = news.desc;
+  }
+
+  /* ── Chrome ── */
+  function renderDots() {
+    dotsEl.innerHTML = '';
+    NEWS.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot ' + (i === currentIdx ? 'active' : 'inactive');
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function updateChrome() {
+    scrollHint.classList.toggle('hidden', currentIdx >= NEWS.length - 1);
+    renderDots();
+  }
+
+  /* ── Init ── */
+  function init() {
+    curSlide = slideA; altSlide = slideB;
+    curSlide.style.transition = 'none'; curSlide.style.transform = 'translateY(0)';
+    altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(100%)';
+    fillSlide(curSlide, NEWS[0]);
+    if (NEWS.length > 1) fillSlide(altSlide, NEWS[1]);
+    updateChrome();
+  }
+
+  /* ── Carousel transitions ── */
+  function commitNext() {
+    isAnimating = true;
+    const nextIdx = currentIdx + 1;
+    curSlide.style.transition = SLIDE_TRANSITION;
+    altSlide.style.transition = SLIDE_TRANSITION;
+    curSlide.style.transform  = 'translateY(-100%)';
+    altSlide.style.transform  = 'translateY(0)';
+    altSlide.addEventListener('transitionend', function done() {
+      altSlide.removeEventListener('transitionend', done);
+      currentIdx = nextIdx;
+      const p = curSlide; curSlide = altSlide; altSlide = p;
+      altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(100%)';
+      if (currentIdx + 1 < NEWS.length) fillSlide(altSlide, NEWS[currentIdx + 1]);
+      updateChrome(); isAnimating = false;
+    }, { once: true });
+  }
+
+  function commitPrev() {
+    isAnimating = true;
+    const prevIdx = currentIdx - 1;
+    curSlide.style.transition = SLIDE_TRANSITION;
+    altSlide.style.transition = SLIDE_TRANSITION;
+    curSlide.style.transform  = 'translateY(100%)';
+    altSlide.style.transform  = 'translateY(0)';
+    altSlide.addEventListener('transitionend', function done() {
+      altSlide.removeEventListener('transitionend', done);
+      currentIdx = prevIdx;
+      const p = curSlide; curSlide = altSlide; altSlide = p;
+      altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(100%)';
+      fillSlide(altSlide, NEWS[currentIdx + 1]);
+      updateChrome(); isAnimating = false;
+    }, { once: true });
+  }
+
+  function snapBack(dir) {
+    curSlide.style.transition = SLIDE_TRANSITION;
+    altSlide.style.transition = SLIDE_TRANSITION;
+    curSlide.style.transform  = 'translateY(0)';
+    altSlide.style.transform  = dir === 'next' ? 'translateY(100%)' : 'translateY(-100%)';
+    altSlide.addEventListener('transitionend', function done() {
+      altSlide.removeEventListener('transitionend', done);
+      altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(100%)';
+      if (dir === 'prev' && currentIdx + 1 < NEWS.length) fillSlide(altSlide, NEWS[currentIdx + 1]);
+    }, { once: true });
+  }
+
+  /* ═══════════════════════════════════════════
+     DETAIL OPEN / CLOSE
+  ═══════════════════════════════════════════ */
+  let detailOpen = false;
+
+  function openDetail(idx) {
+    if (detailOpen) return;
+    detailOpen = true;
+
+    const news = NEWS[idx];
+
+    /* populate hero background (same image → seamless continuation) */
+    detailTint.style.background = news.tint;
+    if (isDefaultImg(news.img)) {
+      detailHeroBg.classList.add('use-tint');
+      detailBgImg.src = '';
+    } else {
+      detailHeroBg.classList.remove('use-tint');
+      detailBgImg.src = news.img;
+    }
+
+    /* populate text content */
+    detailHeroTitle.textContent = news.title;
+    detailHeroMeta.textContent  = timeAgo(news.ts) + '   ·   ' + minsRead(news.bodyFull);
+
+    detailSourceName.textContent   = news.source;
+    detailAvatar.textContent       = (news.source || '?')[0].toUpperCase();
+    detailAvatar.style.background  = avatarColor(news.source);
+
+    /* body paragraphs — show full body, padded out to feel article-length */
+    detailBody.innerHTML = '';
+    const paras = news.bodyFull
+      ? [news.bodyFull, news.bodyFull]   // repeat to simulate full article
+      : [news.desc, news.desc];
+    paras.forEach(text => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      detailBody.appendChild(p);
+    });
+
+    /* reset sheet scroll */
+    detailSheet.scrollTop = 0;
+
+    /* fade list chrome */
+    listChrome.forEach(el => el && el.classList.add('list-chrome-fade'));
+
+    /* show overlay and trigger open transitions */
+    detailOverlay.classList.remove('closing');
+    detailOverlay.style.visibility   = 'visible';
+    detailOverlay.style.pointerEvents = 'all';
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      detailOverlay.classList.add('open');
+    }));
+  }
+
+  function closeDetail() {
+    if (!detailOpen) return;
+
+    /* swap transition speeds for closing */
+    detailOverlay.classList.add('closing');
+    detailOverlay.classList.remove('open');
+
+    /* restore list chrome */
+    listChrome.forEach(el => el && el.classList.remove('list-chrome-fade'));
+
+    detailSheet.addEventListener('transitionend', function done() {
+      detailSheet.removeEventListener('transitionend', done);
+      detailOverlay.classList.remove('closing');
+      detailOverlay.style.visibility    = 'hidden';
+      detailOverlay.style.pointerEvents = 'none';
+      detailOpen = false;
+    }, { once: true });
+  }
+
+  detailCloseBtn.addEventListener('click', closeDetail);
+
+  /* ═══════════════════════════════════════════
+     DETAIL SHEET — DRAG TO DISMISS (Airbnb style)
+  ═══════════════════════════════════════════ */
+  let sheetStartY    = 0;
+  let sheetCurY      = 0;
+  let sheetStartT    = 0;
+  let sheetActive    = false;   // confirmed downward drag
+  let sheetTracking  = false;   // finger is down on sheet
+
+  const DISMISS_DIST = 130;     // px drag to auto-dismiss
+  const DISMISS_VEL  = 0.45;    // px/ms flick velocity
+
+  function sheetOnStart(e) {
+    if (!detailOpen) return;
+    const y = e.touches ? e.touches[0].clientY : e.clientY;
+    sheetStartY   = y;
+    sheetCurY     = y;
+    sheetStartT   = Date.now();
+    sheetTracking = true;
+    sheetActive   = false;
+  }
+
+  function sheetOnMove(e) {
+    if (!sheetTracking || !detailOpen) return;
+    const y  = e.touches ? e.touches[0].clientY : e.clientY;
+    const dy = y - sheetStartY;
+
+    // Only activate after scrolled to top AND confirmed downward drag
+    if (!sheetActive) {
+      if (detailSheet.scrollTop > 2) { sheetTracking = false; return; }
+      if (dy < 6) return;
+      sheetActive = true;
+    }
+
+    if (dy <= 0) {
+      /* finger moved back above start — instantly reset sheet */
+      detailSheet.style.transform  = 'translateY(0)';
+      detailHeroBg.style.opacity   = '';
+      detailHeroText.style.opacity = '';
+      detailBadgeEl.style.opacity  = '';
+      return;
+    }
+    e.preventDefault();
+
+    sheetCurY = y;
+
+    // Rubber-band resistance (Airbnb feel)
+    const offset = Math.pow(dy, 0.84);
+    detailSheet.style.transition = 'none';
+    detailSheet.style.transform  = `translateY(${offset}px)`;
+
+    // Dim hero proportionally
+    const progress = Math.min(dy / 280, 1);
+    detailHeroBg.style.opacity      = 1 - progress * 0.45;
+    detailHeroText.style.opacity    = 1 - progress * 1.4;
+    detailBadgeEl.style.opacity     = 1 - progress * 1.4;
+  }
+
+  function sheetOnEnd() {
+    if (!sheetActive) { sheetTracking = false; return; }
+    sheetActive   = false;
+    sheetTracking = false;
+
+    const dy  = sheetCurY - sheetStartY;
+    const vel = dy / Math.max(Date.now() - sheetStartT, 1);
+
+    if (dy > DISMISS_DIST || vel > DISMISS_VEL) {
+      /* ── Dismiss via gesture ── */
+      detailOpen = false;
+      listChrome.forEach(el => el && el.classList.remove('list-chrome-fade'));
+
+      detailSheet.style.transition = 'transform 360ms cubic-bezier(0.4, 0, 0.6, 1)';
+      detailSheet.style.transform  = 'translateY(110%)';
+
+      detailHeroBg.style.transition   = 'opacity 300ms ease';
+      detailHeroBg.style.opacity      = '0';
+      detailHeroText.style.transition = 'opacity 220ms ease';
+      detailHeroText.style.opacity    = '0';
+      detailBadgeEl.style.transition  = 'opacity 220ms ease';
+      detailBadgeEl.style.opacity     = '0';
+
+      setTimeout(() => {
+        detailSheet.style.transform     = '';
+        detailSheet.style.transition    = '';
+        detailHeroBg.style.opacity      = '';
+        detailHeroBg.style.transition   = '';
+        detailHeroText.style.opacity    = '';
+        detailHeroText.style.transition = '';
+        detailBadgeEl.style.opacity     = '';
+        detailBadgeEl.style.transition  = '';
+        detailOverlay.classList.remove('open', 'closing');
+        detailOverlay.style.visibility    = 'hidden';
+        detailOverlay.style.pointerEvents = 'none';
+      }, 380);
+
+    } else {
+      /* ── Snap back with spring ── */
+      detailSheet.style.transition = 'transform 500ms cubic-bezier(0.32, 0.72, 0, 1)';
+      detailSheet.style.transform  = 'translateY(0)';
+
+      detailHeroBg.style.transition   = 'opacity 300ms ease';
+      detailHeroBg.style.opacity      = '';
+      detailHeroText.style.transition = 'opacity 300ms ease';
+      detailHeroText.style.opacity    = '';
+      detailBadgeEl.style.transition  = 'opacity 300ms ease';
+      detailBadgeEl.style.opacity     = '';
+
+      detailSheet.addEventListener('transitionend', function once() {
+        detailSheet.removeEventListener('transitionend', once);
+        detailSheet.style.transform  = '';
+        detailSheet.style.transition = '';
+        detailHeroBg.style.transition   = '';
+        detailHeroText.style.transition = '';
+        detailBadgeEl.style.transition  = '';
+      }, { once: true });
+    }
+  }
+
+  detailSheet.addEventListener('touchstart', sheetOnStart, { passive: true });
+  detailSheet.addEventListener('touchmove',  sheetOnMove,  { passive: false });
+  detailSheet.addEventListener('touchend',   sheetOnEnd);
+  detailSheet.addEventListener('mousedown',  sheetOnStart);
+  document.addEventListener('mousemove', e => { if (sheetTracking) sheetOnMove(e); });
+  document.addEventListener('mouseup',   sheetOnEnd);
+
+  /* ═══════════════════════════════════════════
+     GESTURE HANDLING
+  ═══════════════════════════════════════════ */
+  let touchStartY   = 0;
+  let touchCurY     = 0;
+  let touchStartT   = 0;
+  let isDragging    = false;
+  let pendingDir    = null;
+
+  const THRESHOLD  = 60;
+  const DIR_DETECT = 8;
+
+  function onStart(y) {
+    if (isAnimating || detailOpen) return;
+    touchStartY = y; touchCurY = y;
+    touchStartT = Date.now();
+    isDragging  = true; pendingDir = null;
+    track.classList.add('dragging');
+  }
+
+  function onMove(y) {
+    if (!isDragging || isAnimating || detailOpen) return;
+    touchCurY = y;
+    const dy = touchStartY - y;
+
+    if (pendingDir === null && Math.abs(dy) > DIR_DETECT) {
+      if      (dy > 0 && currentIdx < NEWS.length - 1) {
+        pendingDir = 'next';
+        altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(100%)';
+        fillSlide(altSlide, NEWS[currentIdx + 1]);
+      } else if (dy < 0 && currentIdx > 0) {
+        pendingDir = 'prev';
+        altSlide.style.transition = 'none'; altSlide.style.transform = 'translateY(-100%)';
+        fillSlide(altSlide, NEWS[currentIdx - 1]);
+      } else {
+        pendingDir = 'blocked';
+      }
+    }
+
+    if (pendingDir === 'next' && dy > 0) {
+      curSlide.style.transform = `translateY(${-dy}px)`;
+      altSlide.style.transform = `translateY(calc(100% - ${dy}px))`;
+    } else if (pendingDir === 'prev' && dy < 0) {
+      curSlide.style.transform = `translateY(${-dy}px)`;
+      altSlide.style.transform = `translateY(calc(-100% + ${-dy}px))`;
+    }
+  }
+
+  function onEnd() {
+    if (!isDragging) return;
+    isDragging = false;
+    track.classList.remove('dragging');
+
+    const dy       = touchStartY - touchCurY;
+    const duration = Date.now() - touchStartT;
+    const isTap    = pendingDir === null && Math.abs(dy) < 10 && duration < 280;
+
+    if      (pendingDir === 'next' &&  dy >=  THRESHOLD) commitNext();
+    else if (pendingDir === 'prev' && -dy >=  THRESHOLD) commitPrev();
+    else if (pendingDir === 'next' || pendingDir === 'prev') snapBack(pendingDir);
+    else if (isTap && !isAnimating)                           openDetail(currentIdx);
+
+    pendingDir = null;
+  }
+
+  const el = document.getElementById('iphone');
+  el.addEventListener('touchstart', e => onStart(e.touches[0].clientY),    { passive: true });
+  el.addEventListener('touchmove',  e => {
+    if (detailOpen) return;          // let detail sheet scroll natively
+    onMove(e.touches[0].clientY);
+    e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchend',   onEnd);
+  el.addEventListener('mousedown',  e => { if (!detailOpen) onStart(e.clientY); });
+  el.addEventListener('mousemove',  e => { if (isDragging) onMove(e.clientY); });
+  el.addEventListener('mouseup',    onEnd);
+  el.addEventListener('mouseleave', onEnd);
+
+  let wheelTimer;
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (isAnimating || detailOpen) return;
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      if (e.deltaY > 0) commitNext(); else commitPrev();
+    }, 60);
+  }, { passive: false });
+
+  /* ═══════════════════════════════════════════
+     BOOT
+  ═══════════════════════════════════════════ */
+  const CACHE_KEY = 'breaking_news_cache';
+  const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const { ts, articles } = JSON.parse(raw);
+      if (Date.now() - ts < CACHE_TTL) return articles;
+    } catch (_) {}
+    return null;
+  }
+
+  function saveCache(articles) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), articles }));
+    } catch (_) {}
+  }
+
+  (async function boot() {
+    const cached = loadCache();
+    if (cached) {
+      NEWS = cached;
+    } else {
+      const live = await fetchNews();
+      NEWS = (live && live.length === 3) ? live : FALLBACK;
+      if (live && live.length === 3) saveCache(live);
+    }
+    init();
+    loadingEl.classList.add('fade-out');
+    setTimeout(() => loadingEl.remove(), 600);
+    NEWS.forEach((_, i) => upgradeImage(i));
+  })();
+  </script>
+
+</body>
+</html>
